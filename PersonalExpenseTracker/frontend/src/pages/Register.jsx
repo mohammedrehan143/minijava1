@@ -37,6 +37,10 @@ export default function Register() {
     setLoading(true);
     try {
       const data = await signUp(email.trim(), password, fullName.trim());
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setError('An account with this email already exists. Please sign in or use a different email.');
+        return;
+      }
       if (data?.session) {
         toast.success('Account created successfully!');
         navigate('/dashboard');
