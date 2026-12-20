@@ -42,16 +42,19 @@ export default function Dashboard() {
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
-      const [sumData, recentData, catData] = await Promise.all([
+      const [sumRes, recentRes, catRes] = await Promise.allSettled([
         api.getDashboardSummary(month, year),
         api.getRecentTransactions(),
         api.getCategories(),
       ]);
-      setSummary(sumData);
-      setRecentTransactions(recentData || []);
-      setCategories(catData || []);
-    } catch (err) {
-      toast.error(err.message || 'Failed to load dashboard.');
+      if (sumRes.status === 'fulfilled') setSummary(sumRes.value);
+      if (recentRes.status === 'fulfilled') setRecentTransactions(recentRes.value || []);
+      if (catRes.status === 'fulfilled') setCategories(catRes.value || []);
+
+      const firstError = [sumRes, recentRes, catRes].find((r) => r.status === 'rejected');
+      if (firstError) {
+        toast.error(firstError.reason?.message || 'Failed to load some dashboard data.');
+      }
     } finally {
       setLoading(false);
     }

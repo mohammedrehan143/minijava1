@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -12,11 +13,12 @@ import org.springframework.stereotype.Component;
 /**
  * Propagates the verified JWT user UUID into PostgreSQL transaction-local settings
  * (request.jwt.claim.sub / request.jwt.claims) before @Transactional service methods run.
- * When connected with a restricted NOBYPASSRLS role, Supabase RLS policies using auth.uid()
- * enforce strict row-level isolation at the database layer.
+ * Ordered after @EnableTransactionManagement(order = 0) so set_config(..., true) runs
+ * inside the active JDBC transaction.
  */
 @Aspect
 @Component
+@Order(10)
 public class RlsContextAspect {
 
     @PersistenceContext
