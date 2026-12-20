@@ -1,6 +1,8 @@
 import { supabase } from './supabase';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? 'https://minijava1.onrender.com/api' : '/api');
 
 async function getAuthHeaders() {
   const { data } = await supabase.auth.getSession();
