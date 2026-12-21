@@ -1,4 +1,11 @@
 import { supabase } from './supabase';
+import {
+  createLocalCategory,
+  deleteLocalCategory,
+  getLocalCategories,
+  isLocalCategoryId,
+  updateLocalCategory,
+} from '../data/defaultCategories';
 
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
@@ -63,11 +70,54 @@ export const api = {
   getProfile: () => request('/profile'),
   updateProfile: (data) => request('/profile', { method: 'PUT', body: JSON.stringify(data) }),
 
-  // Categories
-  getCategories: (type) => request(`/categories${toQueryString({ type })}`),
-  createCategory: (data) => request('/categories', { method: 'POST', body: JSON.stringify(data) }),
-  updateCategory: (id, data) => request(`/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteCategory: (id) => request(`/categories/${id}`, { method: 'DELETE' }),
+  // Categories (with hardcoded fallback when backend returns empty or is unavailable)
+  getCategories: async (type) => {
+    try {
+      const data = await request(`/categories${toQueryString({ type })}`);
+      if (Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+      return getLocalCategories(type);
+    } catch {
+      return getLocalCategories(type);
+    }
+  },
+  createCategory: async (data) => {
+    try {
+      return await request('/categories', { method: 'POST', body: JSON.stringify(data) });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return createLocalCategory(data);
+    }
+  },
+  updateCategory: async (id, data) => {
+    if (isLocalCategoryId(id)) {
+      return updateLocalCategory(id, data);
+    }
+    try {
+      return await request(`/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return updateLocalCategory(id, data);
+    }
+  },
+  deleteCategory: async (id) => {
+    if (isLocalCategoryId(id)) {
+      return deleteLocalCategory(id);
+    }
+    try {
+      return await request(`/categories/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return deleteLocalCategory(id);
+    }
+  },
 
   // Transactions
   getTransactions: (params) => request(`/transactions${toQueryString(params)}`),
