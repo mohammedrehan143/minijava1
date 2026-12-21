@@ -6,6 +6,22 @@ import {
   isLocalCategoryId,
   updateLocalCategory,
 } from '../data/defaultCategories';
+import {
+  createDemoBudget,
+  createDemoTransaction,
+  deleteDemoBudget,
+  deleteDemoTransaction,
+  getDemoBudgets,
+  getDemoCategoryAnalytics,
+  getDemoDailyTrends,
+  getDemoDashboardSummary,
+  getDemoMonthlyAnalytics,
+  getDemoRecentTransactions,
+  getDemoTransactions,
+  isDemoId,
+  updateDemoBudget,
+  updateDemoTransaction,
+} from '../data/demoData';
 
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
@@ -119,24 +135,166 @@ export const api = {
     }
   },
 
-  // Transactions
-  getTransactions: (params) => request(`/transactions${toQueryString(params)}`),
-  createTransaction: (data) => request('/transactions', { method: 'POST', body: JSON.stringify(data) }),
-  updateTransaction: (id, data) => request(`/transactions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteTransaction: (id) => request(`/transactions/${id}`, { method: 'DELETE' }),
+  // Transactions (with demo fallback when backend is unavailable or empty)
+  getTransactions: async (params) => {
+    try {
+      const data = await request(`/transactions${toQueryString(params)}`);
+      if (data && Array.isArray(data.content) && data.content.length > 0) {
+        return data;
+      }
+      return getDemoTransactions(params);
+    } catch {
+      return getDemoTransactions(params);
+    }
+  },
+  createTransaction: async (data) => {
+    if (isLocalCategoryId(data?.categoryId)) {
+      return createDemoTransaction(data);
+    }
+    try {
+      return await request('/transactions', { method: 'POST', body: JSON.stringify(data) });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return createDemoTransaction(data);
+    }
+  },
+  updateTransaction: async (id, data) => {
+    if (isDemoId(id) || isLocalCategoryId(data?.categoryId)) {
+      return updateDemoTransaction(id, data);
+    }
+    try {
+      return await request(`/transactions/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return updateDemoTransaction(id, data);
+    }
+  },
+  deleteTransaction: async (id) => {
+    if (isDemoId(id)) {
+      return deleteDemoTransaction(id);
+    }
+    try {
+      return await request(`/transactions/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return deleteDemoTransaction(id);
+    }
+  },
 
-  // Budgets
-  getBudgets: (month, year) => request(`/budgets${toQueryString({ month, year })}`),
-  createBudget: (data) => request('/budgets', { method: 'POST', body: JSON.stringify(data) }),
-  updateBudget: (id, data) => request(`/budgets/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteBudget: (id) => request(`/budgets/${id}`, { method: 'DELETE' }),
+  // Budgets (with demo fallback)
+  getBudgets: async (month, year) => {
+    try {
+      const data = await request(`/budgets${toQueryString({ month, year })}`);
+      if (Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+      return getDemoBudgets(month, year);
+    } catch {
+      return getDemoBudgets(month, year);
+    }
+  },
+  createBudget: async (data) => {
+    if (isLocalCategoryId(data?.categoryId)) {
+      return createDemoBudget(data);
+    }
+    try {
+      return await request('/budgets', { method: 'POST', body: JSON.stringify(data) });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return createDemoBudget(data);
+    }
+  },
+  updateBudget: async (id, data) => {
+    if (isDemoId(id) || isLocalCategoryId(data?.categoryId)) {
+      return updateDemoBudget(id, data);
+    }
+    try {
+      return await request(`/budgets/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return updateDemoBudget(id, data);
+    }
+  },
+  deleteBudget: async (id) => {
+    if (isDemoId(id)) {
+      return deleteDemoBudget(id);
+    }
+    try {
+      return await request(`/budgets/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      if (err.status && err.status < 500 && err.status !== 401 && err.status !== 403) {
+        throw err;
+      }
+      return deleteDemoBudget(id);
+    }
+  },
 
-  // Dashboard
-  getDashboardSummary: (month, year) => request(`/dashboard/summary${toQueryString({ month, year })}`),
-  getRecentTransactions: () => request('/dashboard/recent-transactions'),
+  // Dashboard (with demo fallback)
+  getDashboardSummary: async (month, year) => {
+    try {
+      const data = await request(`/dashboard/summary${toQueryString({ month, year })}`);
+      if (data && (Number(data.totalIncome) > 0 || Number(data.totalExpenses) > 0 || (data.categoryExpenses && data.categoryExpenses.length > 0))) {
+        return data;
+      }
+      return getDemoDashboardSummary(month, year);
+    } catch {
+      return getDemoDashboardSummary(month, year);
+    }
+  },
+  getRecentTransactions: async () => {
+    try {
+      const data = await request('/dashboard/recent-transactions');
+      if (Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+      return getDemoRecentTransactions();
+    } catch {
+      return getDemoRecentTransactions();
+    }
+  },
 
-  // Analytics
-  getMonthlyAnalytics: (params) => request(`/analytics/monthly${toQueryString(params)}`),
-  getCategoryAnalytics: (params) => request(`/analytics/categories${toQueryString(params)}`),
-  getDailyTrends: (params) => request(`/analytics/trends${toQueryString(params)}`),
+  // Analytics (with demo fallback)
+  getMonthlyAnalytics: async (params) => {
+    try {
+      const data = await request(`/analytics/monthly${toQueryString(params)}`);
+      if (Array.isArray(data) && data.some((d) => Number(d.income) > 0 || Number(d.expenses) > 0)) {
+        return data;
+      }
+      return getDemoMonthlyAnalytics();
+    } catch {
+      return getDemoMonthlyAnalytics();
+    }
+  },
+  getCategoryAnalytics: async (params) => {
+    try {
+      const data = await request(`/analytics/categories${toQueryString(params)}`);
+      if (Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+      return getDemoCategoryAnalytics();
+    } catch {
+      return getDemoCategoryAnalytics();
+    }
+  },
+  getDailyTrends: async (params) => {
+    try {
+      const data = await request(`/analytics/trends${toQueryString(params)}`);
+      if (Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+      return getDemoDailyTrends();
+    } catch {
+      return getDemoDailyTrends();
+    }
+  },
 };
