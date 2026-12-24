@@ -1,7 +1,7 @@
 import { DEFAULT_CATEGORIES, getLocalCategories } from './defaultCategories';
 
-const TX_STORAGE_KEY = 'pet_demo_transactions';
-const BUDGET_STORAGE_KEY = 'pet_demo_budgets';
+const TX_STORAGE_KEY = 'pet_demo_transactions_v2';
+const BUDGET_STORAGE_KEY = 'pet_demo_budgets_v2';
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -46,47 +46,47 @@ function buildInitialTransactions() {
 
   return [
     // Current month
-    tx('demo-tx-1', 'Monthly Salary', 75000, 'INCOME', 'Salary', formatIsoDate(y, m, 1), 'Primary monthly payroll'),
-    tx('demo-tx-2', 'UI/UX Freelance Project', 18500, 'INCOME', 'Freelancing', formatIsoDate(y, m, 6), 'Landing page & design system'),
-    tx('demo-tx-3', 'Dividend Payout', 4200, 'INCOME', 'Investments', formatIsoDate(y, m, 10), 'Quarterly equity dividends'),
-    tx('demo-tx-4', 'Apartment Rent', 22000, 'EXPENSE', 'Rent', formatIsoDate(y, m, 2), 'Monthly house rent'),
-    tx('demo-tx-5', 'Groceries & Dining', 8400, 'EXPENSE', 'Food', formatIsoDate(y, m, 4), 'Weekly supermarket & cafes'),
-    tx('demo-tx-6', 'Electricity & Internet', 3600, 'EXPENSE', 'Bills', formatIsoDate(y, m, 5), 'Fiber broadband & power bill'),
-    tx('demo-tx-7', 'Metro & Cab Commute', 2950, 'EXPENSE', 'Transportation', formatIsoDate(y, m, 8), 'Daily office commute'),
-    tx('demo-tx-8', 'Running Shoes & Apparel', 5200, 'EXPENSE', 'Shopping', formatIsoDate(y, m, 11), 'Weekend mall shopping'),
-    tx('demo-tx-9', 'Health Checkup & Pharmacy', 2400, 'EXPENSE', 'Healthcare', formatIsoDate(y, m, 13), 'Annual wellness check'),
-    tx('demo-tx-10', 'Movie & Streaming', 1650, 'EXPENSE', 'Entertainment', formatIsoDate(y, m, 15), 'Subscriptions & cinema'),
-    tx('demo-tx-11', 'Online Course Renewal', 3200, 'EXPENSE', 'Education', formatIsoDate(y, m, 17), 'Cloud architecture certification'),
-    tx('demo-tx-12', 'Weekend Road Trip', 4800, 'EXPENSE', 'Travel', formatIsoDate(y, m, 19), 'Fuel & hotel stay'),
+    tx('demo-tx-1', 'Monthly Salary', 40000, 'INCOME', 'Salary', formatIsoDate(y, m, 1), 'Primary monthly payroll'),
+    tx('demo-tx-2', 'UI/UX Freelance Project', 13300, 'INCOME', 'Freelancing', formatIsoDate(y, m, 6), 'Landing page & design system'),
+    tx('demo-tx-3', 'Dividend Payout', 1500, 'INCOME', 'Investments', formatIsoDate(y, m, 10), 'Quarterly equity dividends'),
+    tx('demo-tx-4', 'Apartment Rent', 10000, 'EXPENSE', 'Rent', formatIsoDate(y, m, 2), 'Monthly house rent'),
+    tx('demo-tx-5', 'Groceries & Dining', 3200, 'EXPENSE', 'Food', formatIsoDate(y, m, 4), 'Weekly supermarket & cafes'),
+    tx('demo-tx-6', 'Electricity & Internet', 1800, 'EXPENSE', 'Bills', formatIsoDate(y, m, 5), 'Fiber broadband & power bill'),
+    tx('demo-tx-7', 'Metro & Cab Commute', 1200, 'EXPENSE', 'Transportation', formatIsoDate(y, m, 8), 'Daily office commute'),
+    tx('demo-tx-8', 'Running Shoes & Apparel', 1800, 'EXPENSE', 'Shopping', formatIsoDate(y, m, 11), 'Weekend mall shopping'),
+    tx('demo-tx-9', 'Health Checkup & Pharmacy', 900, 'EXPENSE', 'Healthcare', formatIsoDate(y, m, 13), 'Annual wellness check'),
+    tx('demo-tx-10', 'Movie & Streaming', 700, 'EXPENSE', 'Entertainment', formatIsoDate(y, m, 15), 'Subscriptions & cinema'),
+    tx('demo-tx-11', 'Online Course Renewal', 1200, 'EXPENSE', 'Education', formatIsoDate(y, m, 17), 'Cloud architecture certification'),
+    tx('demo-tx-12', 'Weekend Road Trip', 1600, 'EXPENSE', 'Travel', formatIsoDate(y, m, 19), 'Fuel & hotel stay'),
 
     // Previous 5 months for rich trend charts
-    tx('demo-tx-101', 'Monthly Salary', 75000, 'INCOME', 'Salary', formatIsoDate(prev1.year, prev1.month, 1), 'Monthly payroll'),
-    tx('demo-tx-102', 'Freelance Retainer', 12000, 'INCOME', 'Freelancing', formatIsoDate(prev1.year, prev1.month, 12), 'Monthly consulting'),
-    tx('demo-tx-103', 'Apartment Rent', 22000, 'EXPENSE', 'Rent', formatIsoDate(prev1.year, prev1.month, 2), 'Monthly rent'),
-    tx('demo-tx-104', 'Food & Groceries', 9100, 'EXPENSE', 'Food', formatIsoDate(prev1.year, prev1.month, 9), 'Groceries & dining'),
-    tx('demo-tx-105', 'Bills & Utilities', 3900, 'EXPENSE', 'Bills', formatIsoDate(prev1.year, prev1.month, 14), 'Utilities'),
-    tx('demo-tx-106', 'Shopping', 6400, 'EXPENSE', 'Shopping', formatIsoDate(prev1.year, prev1.month, 18), 'Electronics & clothes'),
+    tx('demo-tx-101', 'Monthly Salary', 40000, 'INCOME', 'Salary', formatIsoDate(prev1.year, prev1.month, 1), 'Monthly payroll'),
+    tx('demo-tx-102', 'Freelance Retainer', 3000, 'INCOME', 'Freelancing', formatIsoDate(prev1.year, prev1.month, 12), 'Monthly consulting'),
+    tx('demo-tx-103', 'Apartment Rent', 10000, 'EXPENSE', 'Rent', formatIsoDate(prev1.year, prev1.month, 2), 'Monthly rent'),
+    tx('demo-tx-104', 'Food & Groceries', 3500, 'EXPENSE', 'Food', formatIsoDate(prev1.year, prev1.month, 9), 'Groceries & dining'),
+    tx('demo-tx-105', 'Bills & Utilities', 1700, 'EXPENSE', 'Bills', formatIsoDate(prev1.year, prev1.month, 14), 'Utilities'),
+    tx('demo-tx-106', 'Shopping', 2100, 'EXPENSE', 'Shopping', formatIsoDate(prev1.year, prev1.month, 18), 'Electronics & clothes'),
 
-    tx('demo-tx-201', 'Monthly Salary', 72000, 'INCOME', 'Salary', formatIsoDate(prev2.year, prev2.month, 1), 'Monthly payroll'),
-    tx('demo-tx-202', 'Apartment Rent', 22000, 'EXPENSE', 'Rent', formatIsoDate(prev2.year, prev2.month, 2), 'Monthly rent'),
-    tx('demo-tx-203', 'Food & Dining', 7800, 'EXPENSE', 'Food', formatIsoDate(prev2.year, prev2.month, 11), 'Groceries'),
-    tx('demo-tx-204', 'Flight Booking', 11500, 'EXPENSE', 'Travel', formatIsoDate(prev2.year, prev2.month, 16), 'Holiday travel'),
+    tx('demo-tx-201', 'Monthly Salary', 40000, 'INCOME', 'Salary', formatIsoDate(prev2.year, prev2.month, 1), 'Monthly payroll'),
+    tx('demo-tx-202', 'Apartment Rent', 10000, 'EXPENSE', 'Rent', formatIsoDate(prev2.year, prev2.month, 2), 'Monthly rent'),
+    tx('demo-tx-203', 'Food & Dining', 3000, 'EXPENSE', 'Food', formatIsoDate(prev2.year, prev2.month, 11), 'Groceries'),
+    tx('demo-tx-204', 'Flight Booking', 2500, 'EXPENSE', 'Travel', formatIsoDate(prev2.year, prev2.month, 16), 'Holiday travel'),
 
-    tx('demo-tx-301', 'Monthly Salary', 72000, 'INCOME', 'Salary', formatIsoDate(prev3.year, prev3.month, 1), 'Monthly payroll'),
-    tx('demo-tx-302', 'Bonus & Side Project', 15000, 'INCOME', 'Business', formatIsoDate(prev3.year, prev3.month, 15), 'Side project'),
-    tx('demo-tx-303', 'Apartment Rent', 22000, 'EXPENSE', 'Rent', formatIsoDate(prev3.year, prev3.month, 2), 'Monthly rent'),
-    tx('demo-tx-304', 'Food & Groceries', 8200, 'EXPENSE', 'Food', formatIsoDate(prev3.year, prev3.month, 10), 'Groceries'),
-    tx('demo-tx-305', 'Commute & Fuel', 3400, 'EXPENSE', 'Transportation', formatIsoDate(prev3.year, prev3.month, 20), 'Fuel'),
+    tx('demo-tx-301', 'Monthly Salary', 40000, 'INCOME', 'Salary', formatIsoDate(prev3.year, prev3.month, 1), 'Monthly payroll'),
+    tx('demo-tx-302', 'Bonus & Side Project', 5000, 'INCOME', 'Business', formatIsoDate(prev3.year, prev3.month, 15), 'Side project'),
+    tx('demo-tx-303', 'Apartment Rent', 10000, 'EXPENSE', 'Rent', formatIsoDate(prev3.year, prev3.month, 2), 'Monthly rent'),
+    tx('demo-tx-304', 'Food & Groceries', 3200, 'EXPENSE', 'Food', formatIsoDate(prev3.year, prev3.month, 10), 'Groceries'),
+    tx('demo-tx-305', 'Commute & Fuel', 1300, 'EXPENSE', 'Transportation', formatIsoDate(prev3.year, prev3.month, 20), 'Fuel'),
 
-    tx('demo-tx-401', 'Monthly Salary', 70000, 'INCOME', 'Salary', formatIsoDate(prev4.year, prev4.month, 1), 'Monthly payroll'),
-    tx('demo-tx-402', 'Apartment Rent', 22000, 'EXPENSE', 'Rent', formatIsoDate(prev4.year, prev4.month, 2), 'Monthly rent'),
-    tx('demo-tx-403', 'Food & Groceries', 7600, 'EXPENSE', 'Food', formatIsoDate(prev4.year, prev4.month, 8), 'Groceries'),
-    tx('demo-tx-404', 'Bills & Shopping', 8900, 'EXPENSE', 'Shopping', formatIsoDate(prev4.year, prev4.month, 19), 'Home items'),
+    tx('demo-tx-401', 'Monthly Salary', 38000, 'INCOME', 'Salary', formatIsoDate(prev4.year, prev4.month, 1), 'Monthly payroll'),
+    tx('demo-tx-402', 'Apartment Rent', 10000, 'EXPENSE', 'Rent', formatIsoDate(prev4.year, prev4.month, 2), 'Monthly rent'),
+    tx('demo-tx-403', 'Food & Groceries', 3100, 'EXPENSE', 'Food', formatIsoDate(prev4.year, prev4.month, 8), 'Groceries'),
+    tx('demo-tx-404', 'Bills & Shopping', 2800, 'EXPENSE', 'Shopping', formatIsoDate(prev4.year, prev4.month, 19), 'Home items'),
 
-    tx('demo-tx-501', 'Monthly Salary', 70000, 'INCOME', 'Salary', formatIsoDate(prev5.year, prev5.month, 1), 'Monthly payroll'),
-    tx('demo-tx-502', 'Apartment Rent', 22000, 'EXPENSE', 'Rent', formatIsoDate(prev5.year, prev5.month, 2), 'Monthly rent'),
-    tx('demo-tx-503', 'Food & Dining', 8500, 'EXPENSE', 'Food', formatIsoDate(prev5.year, prev5.month, 14), 'Groceries'),
-    tx('demo-tx-504', 'Healthcare', 4100, 'EXPENSE', 'Healthcare', formatIsoDate(prev5.year, prev5.month, 22), 'Dental visit'),
+    tx('demo-tx-501', 'Monthly Salary', 38000, 'INCOME', 'Salary', formatIsoDate(prev5.year, prev5.month, 1), 'Monthly payroll'),
+    tx('demo-tx-502', 'Apartment Rent', 10000, 'EXPENSE', 'Rent', formatIsoDate(prev5.year, prev5.month, 2), 'Monthly rent'),
+    tx('demo-tx-503', 'Food & Dining', 3300, 'EXPENSE', 'Food', formatIsoDate(prev5.year, prev5.month, 14), 'Groceries'),
+    tx('demo-tx-504', 'Healthcare', 1200, 'EXPENSE', 'Healthcare', formatIsoDate(prev5.year, prev5.month, 22), 'Dental visit'),
   ];
 }
 
@@ -94,7 +94,7 @@ function buildInitialBudgets() {
   const catByName = Object.fromEntries(DEFAULT_CATEGORIES.map((c) => [c.name, c]));
   return [
     { id: 'demo-b-1', categoryId: catByName.Food.id, allocatedAmount: 10000 },
-    { id: 'demo-b-2', categoryId: catByName.Rent.id, allocatedAmount: 22000 },
+    { id: 'demo-b-2', categoryId: catByName.Rent.id, allocatedAmount: 10000 },
     { id: 'demo-b-3', categoryId: catByName.Shopping.id, allocatedAmount: 4500 },
     { id: 'demo-b-4', categoryId: catByName.Transportation.id, allocatedAmount: 4000 },
     { id: 'demo-b-5', categoryId: catByName.Bills.id, allocatedAmount: 4000 },
