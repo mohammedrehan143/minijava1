@@ -1,7 +1,7 @@
 import { DEFAULT_CATEGORIES, getLocalCategories } from './defaultCategories';
 
-const TX_STORAGE_KEY = 'pet_demo_transactions_v2';
-const BUDGET_STORAGE_KEY = 'pet_demo_budgets_v2';
+const TX_STORAGE_KEY = 'pet_demo_transactions_v3';
+const BUDGET_STORAGE_KEY = 'pet_demo_budgets_v3';
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -198,12 +198,16 @@ export function getDemoRecentTransactions() {
 }
 
 export function createDemoTransaction(payload) {
+  const amount = Number(payload.amount);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+    throw new Error('Transaction amount must be between ₹0.01 and ₹10,00,000.');
+  }
   const cats = getLocalCategories();
   const cat = cats.find((c) => c.id === payload.categoryId) || DEFAULT_CATEGORIES[0];
   const created = {
     id: `demo-tx-${Date.now()}`,
     title: payload.title,
-    amount: Number(payload.amount),
+    amount,
     type: payload.type,
     categoryId: cat.id,
     categoryName: cat.name,
@@ -217,6 +221,10 @@ export function createDemoTransaction(payload) {
 }
 
 export function updateDemoTransaction(id, payload) {
+  const amount = Number(payload.amount);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+    throw new Error('Transaction amount must be between ₹0.01 and ₹10,00,000.');
+  }
   const list = readTransactions();
   const idx = list.findIndex((t) => t.id === id);
   if (idx === -1) throw new Error('Transaction not found.');
@@ -225,7 +233,7 @@ export function updateDemoTransaction(id, payload) {
   const updated = {
     ...list[idx],
     ...payload,
-    amount: Number(payload.amount),
+    amount,
     categoryId: cat.id,
     categoryName: cat.name,
     categoryColor: cat.color,
