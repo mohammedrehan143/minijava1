@@ -59,8 +59,12 @@ export default function TransactionModal({
       return;
     }
     const parsedAmount = Number(amount);
-    if (Number.isNaN(parsedAmount) || parsedAmount <= 0) {
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError('Amount must be greater than zero.');
+      return;
+    }
+    if (parsedAmount > 1000000 || amount.replace('.', '').length > 9) {
+      setError('Transaction amount cannot exceed ₹10,00,000.');
       return;
     }
     if (!categoryId) {
@@ -146,6 +150,8 @@ export default function TransactionModal({
                 type="number"
                 step="0.01"
                 min="0.01"
+                max="1000000"
+                inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
