@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +28,8 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class TransactionService {
+
+    private static final BigDecimal DAILY_EXPENSE_LIMIT = new BigDecimal("1000000.00");
 
     private final TransactionRepository transactionRepository;
     private final CategoryRepository categoryRepository;
@@ -65,6 +68,7 @@ public class TransactionService {
         UUID userId = authenticatedUser.getUserId();
         String normalizedType = request.type().toUpperCase();
         Category category = validateAndGetCategory(userId, request.categoryId(), normalizedType);
+        validateDailyExpenseLimit(userId, request.amount(), normalizedType, request.transactionDate(), null);
 
         Transaction transaction = instantiateTransaction(
                 userId,
@@ -87,6 +91,7 @@ public class TransactionService {
 
         String normalizedType = request.type().toUpperCase();
         Category category = validateAndGetCategory(userId, request.categoryId(), normalizedType);
+        validateDailyExpenseLimit(userId, request.amount(), normalizedType, request.transactionDate(), existing);
 
         // If discriminator type changed (INCOME <-> EXPENSE), replace the subclass instance cleanly
         if (!existing.getTransactionType().equals(normalizedType)) {
@@ -118,6 +123,35 @@ public class TransactionService {
         Transaction existing = transactionRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found."));
         transactionRepository.delete(existing);
+    }
+
+    /**
+     * Enforces a per-user cumulative expense ceiling for each calendar day.
+     * Income transactions are not included in this limit.
+     */
+    private void validateDailyExpenseLimit(UUID userId, BigDecimal requestedAmount,
+                                           String requestedType, LocalDate date,
+                                           Transaction transactionBeingUpdated) {
+        if (!Expense.TYPE.equals(requestedType)) {
+            return;
+        }
+
+        BigDecimal currentTotal = transactionRepository.sumExpenseBetween(userId, date, date);
+
+        // When editing an expense on the same date, exclude its old amount before
+        // adding the requested amount so it is not counted twice.
+        if (transactionBeingUpdated instanceof Expense
+                && date.equals(transactionBeingUpdated.getTransactionDate())) {
+            currentTotal = currentTotal.subtract(transactionBeingUpdated.getAmount());
+        }
+
+        BigDecimal projectedTotal = currentTotal.add(requestedAmount);
+        if (projectedTotal.compareTo(DAILY_EXPENSE_LIMIT) > 0) {
+            BigDecimal remaining = DAILY_EXPENSE_LIMIT.subtract(currentTotal).max(BigDecimal.ZERO);
+            throw new BusinessValidationException(
+                    "Daily expense limit of ₹10,00,000 exceeded. You can add up to ₹"
+                            + remaining.toPlainString() + " more in expenses for " + date + ".");
+        }
     }
 
     private Category validateAndGetCategory(UUID userId, UUID categoryId, String expectedType) {
